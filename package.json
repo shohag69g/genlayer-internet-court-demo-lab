@@ -1,0 +1,1 @@
+{"name":"genlayer-internet-court-demo-lab","version":"1.0.0","private":true,"type":"module","scripts":{"test":"python3 tests/test_agent_dispute_court.py","deploy":"node scripts/deploy.mjs","demo":"node scripts/demo.mjs"},"dependencies":{"genlayer-js":"^2.2.0"}}

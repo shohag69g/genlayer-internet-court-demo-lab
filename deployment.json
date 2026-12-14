@@ -1,0 +1,19 @@
+{
+  "contract": "0xbcE1AF98f225cB3ED52865A12326204F474fC5B2",
+  "deploy_tx": "0xf64a20f9856091f80a6b19d38eca68f8b3288dc90a4f79f069df3d8531d5f5b2",
+  "open_case_tx": "0xf7bd2220c62415956cf168c1743f0cc57050267af30e2944947528432ff4d3f6",
+  "respond_tx": "0x5e102d2b93adcdc0487f6acfc5a6ffb1df69a36fdcea9b1023a59f786f6ca764",
+  "adjudicate_tx": "0x84f43c4d555884207f93cbd1b23e085486507ce256c6dfd01663ba2907f6676b",
+  "demo_case": {
+    "buyer": "0x901365F0dC755d4580cd10d2E69923ED9bbE54aB",
+    "buyer_refund_percent": 50,
+    "claim": "The report arrived three days late, half the sections were placeholder text, and no sources were cited at all.",
+    "deal": "Buyer agent paid 50 USDC for a market research report on GenLayer, promised within 24 hours with sources and a summary table.",
+    "id": 0,
+    "reason": "The seller failed to deliver the report on time or as described (missing sources, placeholder text), but the buyer may have contributed to delays by expanding the scope. A partial refund acknowledges both parties' shortcomings.",
+    "response": "We delivered the full report; the delay came from the buyer expanding the scope twice, and sources were in an appendix link.",
+    "seller": "0x000000000000000000000000000000000000dEaD",
+    "status": "decided",
+    "winner": "split"
+  }
+}

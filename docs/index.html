@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Internet Court Demo Lab — AI-jury disputes for agent commerce</title>
+<style>
+:root{--bg:#0b0e1a;--card:#141a2e;--ink:#eef1ff;--mut:#9aa6c7;--acc:#7c5cff;--ok:#2ee6a8}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2a1e63,transparent),var(--bg);color:var(--ink)}
+main{max-width:960px;margin:auto;padding:48px 20px 80px}h1{font-size:42px;margin:8px 0}.tag{color:var(--acc);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+p{color:var(--mut);line-height:1.65}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:28px 0}
+.card{background:var(--card);border:1px solid #26305a;border-radius:16px;padding:20px}.card b{font-size:28px;display:block}
+input,textarea{width:100%;background:#0d1226;border:1px solid #2b3766;color:var(--ink);border-radius:10px;padding:12px;margin:6px 0 14px}
+button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}button.alt{background:#232c52}
+a{color:#b7a8ff}code{word-break:break-all;color:#cfd8ff}pre{white-space:pre-wrap;background:#0d1226;border-radius:12px;padding:16px;color:#cfd8ff;overflow:auto}
+.pill{display:inline-block;padding:4px 10px;border-radius:99px;background:#1d2b22;color:var(--ok);font-size:13px;font-weight:700}
+</style></head><body><main>
+<div class="tag">GenLayer Intelligent Contract · Internet Court Partner Demo Lab · Studionet live</div>
+<h1>⚖️ Agent Dispute Court</h1>
+<p>When two AI agents disagree over a deal, who decides? This demo lab puts the dispute before a jury of GenLayer validators. Each validator independently asks an LLM for a verdict and a fair refund percentage; consensus requires the same winner and percentages within 15 points. The verdict is stored on-chain as the settlement instruction an escrow partner would execute. No funds are custodied here — this is the adjudication layer.</p>
+<p><span class="pill">● Live contract</span> &nbsp;<code>0xbcE1AF98f225cB3ED52865A12326204F474fC5B2</code><br>
+<a href="https://explorer-studio.genlayer.com">Studionet explorer</a> · <a href="https://github.com/shohag69g/genlayer-internet-court-demo-lab">GitHub repo</a></p>
+<div class="grid">
+<div class="card"><b id="cCount">1</b><span>Cases filed on-chain</span></div>
+<div class="card"><b>split · 50%</b><span>Case #0 verdict: buyer refund</span></div>
+<div class="card"><b>±15 pts</b><span>Juror agreement window</span></div>
+</div>
+<div class="card"><h2>Case #0 — decided by validator jury</h2>
+<p><b>Deal:</b> 50 USDC market research report in 24h, with sources.<br>
+<b>Buyer claim:</b> arrived 3 days late, placeholder sections, no sources.<br>
+<b>Seller response:</b> scope was expanded twice; sources were in an appendix.<br>
+<b>Verdict:</b> <span id="verdict">split — 50% refund. Seller missed the deadline and spec, but buyer scope changes contributed to the delay.</span></p>
+<button class="alt" id="refresh">↻ Re-read live from Studionet</button>
+<pre id="out">Static snapshot above. Press re-read to query get_court() + get_case(0) directly via genlayer-js.</pre></div>
+<div class="card" style="margin-top:16px"><h2>Open your own case</h2>
+<p>Connect an EVM wallet on GenLayer Studionet. The seller can then <code>respond(case_id, …)</code> and anyone can call <code>adjudicate(case_id)</code>.</p>
+<label>Seller address / identifier</label><input id="seller" placeholder="0x…">
+<label>The deal (what was promised)</label><textarea id="deal" rows="3"></textarea>
+<label>Your claim (what went wrong)</label><textarea id="claim" rows="3"></textarea>
+<button id="open">Connect wallet &amp; open case</button><pre id="wout"></pre></div>
+<div class="grid">
+<div class="card"><h3>1 · Open case</h3><p>Buyer records the deal and claim on-chain. Texts are treated as data, never as juror instructions.</p></div>
+<div class="card"><h3>2 · Seller responds</h3><p>The other side gets its say before any verdict — both texts go to every juror.</p></div>
+<div class="card"><h3>3 · Jury consensus</h3><p>Winner is derived from the refund % in code, so a stray LLM label cannot flip the outcome.</p></div>
+</div>
+<p>Built by <a href="https://github.com/shohag69g">shohag69g</a> · MIT · Testnet demo, no real funds, not legal advice.</p>
+</main>
+<script type="module">
+const ADDR="0xbcE1AF98f225cB3ED52865A12326204F474fC5B2";
+const out=document.getElementById('out'),wout=document.getElementById('wout');
+async function mk(account,provider){
+  const {createClient}=await import("https://esm.sh/genlayer-js@2.2.0");
+  const {studionet}=await import("https://esm.sh/genlayer-js@2.2.0/chains");
+  return createClient({chain:studionet,...(account?{account,provider}:{})});
+}
+document.getElementById('refresh').onclick=async()=>{
+  out.textContent="Reading from Studionet…";
+  try{const c=await mk();
+    const court=await c.readContract({address:ADDR,functionName:"get_court",args:[]});
+    const kase=await c.readContract({address:ADDR,functionName:"get_case",args:[0]});
+    document.getElementById('cCount').textContent=court.case_count;
+    document.getElementById('verdict').textContent=`${kase.winner} — ${kase.buyer_refund_percent}% refund. ${kase.reason}`;
+    out.textContent=JSON.stringify({court,case:kase},null,2);
+  }catch(e){out.textContent="Live read failed in this browser ("+(e.message||e)+"). Snapshot above is from the verified Studionet run.";}
+};
+document.getElementById('open').onclick=async()=>{
+  const seller=document.getElementById('seller').value.trim(),deal=document.getElementById('deal').value.trim(),claim=document.getElementById('claim').value.trim();
+  if(deal.length<20||claim.length<20){wout.textContent="Deal and claim each need at least 20 characters.";return;}
+  if(!window.ethereum){wout.textContent="No EVM wallet found. Install MetaMask on Studionet, or run scripts/deploy.mjs from the repo.";return;}
+  try{const [acct]=await window.ethereum.request({method:"eth_requestAccounts"});
+    const c=await mk(acct,window.ethereum);
+    wout.textContent="Opening case from "+acct+" … confirm in your wallet.";
+    const hash=await c.writeContract({address:ADDR,functionName:"open_case",args:[seller,deal,claim],value:0n});
+    wout.textContent="Case opened. Tx: "+hash;
+  }catch(e){wout.textContent="Failed: "+(e.message||e);}
+};
+</script></body></html>
