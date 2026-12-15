@@ -7,8 +7,8 @@ from dataclasses import dataclass
 @allow_storage
 @dataclass
 class Case:
-    buyer: str
-    seller: str
+    buyer: Address
+    seller: Address
     deal: str
     claim: str
     response: str
@@ -23,8 +23,9 @@ class AgentDisputeCourt(gl.Contract):
     Internet Court Partner Demo Lab: AI-jury dispute resolution for
     agent-to-agent commerce deals.
 
-    A buyer agent opens a case describing the deal and its claim. The
-    seller agent posts a response. Anyone can then call adjudicate():
+    A buyer agent opens a case naming the seller's Address. Only that
+    seller address can post the response (sender is checked on-chain),
+    so nobody can impersonate the seller. Anyone can then adjudicate():
     GenLayer validators independently act as jurors, asking an LLM who
     should win and what refund percentage is fair. Consensus requires
     the same winner and refund percentages within 15 points, so no
@@ -55,14 +56,28 @@ class AgentDisputeCourt(gl.Contract):
 
     @gl.public.write
     def open_case(self, seller: str, deal: str, claim: str) -> u32:
+        # Accept the seller as a hex string (genlayer-js calldata), then
+        # store it as a typed Address and authorize respond() against it.
+        seller_hex = seller.strip().lower()
+        if (
+            len(seller_hex) != 42
+            or not seller_hex.startswith("0x")
+            or any(ch not in "0123456789abcdef" for ch in seller_hex[2:])
+        ):
+            raise gl.vm.UserError("seller must be a 0x-prefixed 20-byte address")
+        seller_address = Address(seller_hex)
+        if seller_address.as_hex.lower() == "0x" + "0" * 40:
+            raise gl.vm.UserError("seller address must not be the zero address")
+        if seller_address.as_hex.lower() == gl.message.sender_address.as_hex.lower():
+            raise gl.vm.UserError("seller must differ from buyer")
         if len(deal.strip()) < 20:
             raise gl.vm.UserError("deal description is too short")
         if len(claim.strip()) < 20:
             raise gl.vm.UserError("claim is too short, state what went wrong")
         case_id = self.case_count
         self.cases[case_id] = Case(
-            buyer=gl.message.sender_address.as_hex,
-            seller=seller,
+            buyer=gl.message.sender_address,
+            seller=seller_address,
             deal=deal,
             claim=claim,
             response="",
@@ -79,6 +94,8 @@ class AgentDisputeCourt(gl.Contract):
         if case_id not in self.cases:
             raise gl.vm.UserError("case not found")
         case = self.cases[case_id]
+        if gl.message.sender_address.as_hex.lower() != case.seller.as_hex.lower():
+            raise gl.vm.UserError("only the named seller can respond to this case")
         if case.status != "open":
             raise gl.vm.UserError("case is not awaiting a response")
         if len(response.strip()) < 20:
@@ -94,8 +111,8 @@ class AgentDisputeCourt(gl.Contract):
         c = self.cases[case_id]
         return {
             "id": int(case_id),
-            "buyer": c.buyer,
-            "seller": c.seller,
+            "buyer": c.buyer.as_hex,
+            "seller": c.seller.as_hex,
             "deal": c.deal,
             "claim": c.claim,
             "response": c.response,

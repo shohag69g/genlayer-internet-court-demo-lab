@@ -1,19 +1,27 @@
 {
-  "contract": "0xbcE1AF98f225cB3ED52865A12326204F474fC5B2",
-  "deploy_tx": "0xf64a20f9856091f80a6b19d38eca68f8b3288dc90a4f79f069df3d8531d5f5b2",
-  "open_case_tx": "0xf7bd2220c62415956cf168c1743f0cc57050267af30e2944947528432ff4d3f6",
-  "respond_tx": "0x5e102d2b93adcdc0487f6acfc5a6ffb1df69a36fdcea9b1023a59f786f6ca764",
-  "adjudicate_tx": "0x84f43c4d555884207f93cbd1b23e085486507ce256c6dfd01663ba2907f6676b",
+  "contract": "0xDC1aC408BEfA9253448890Ca3058387D391e79e7",
+  "deploy_tx": "0x11103407652fa2ab79dbfebd269c59285e8c21ad3d42721a05a3197afcbc9030",
+  "open_case_tx": "0xd601944d74c9f990c8b551cf9275e675e4ed5e0e53fb1cc594b3125c10c5e7b9",
+  "respond_tx": "0xfda7ec176071c4f6b1e6725a2bc525f4c4880403a11865df5b7b15dc64d9bda2",
+  "adjudicate_tx": "0x1b0b2be476e4aeecb33a49ad0bfece1c4be54eac033b2ead53b5474630167e3b",
   "demo_case": {
     "buyer": "0x901365F0dC755d4580cd10d2E69923ED9bbE54aB",
     "buyer_refund_percent": 50,
     "claim": "The report arrived three days late, half the sections were placeholder text, and no sources were cited at all.",
     "deal": "Buyer agent paid 50 USDC for a market research report on GenLayer, promised within 24 hours with sources and a summary table.",
     "id": 0,
-    "reason": "The seller failed to deliver the report on time or as described (missing sources, placeholder text), but the buyer may have contributed to delays by expanding the scope. A partial refund acknowledges both parties' shortcomings.",
+    "reason": "The buyer alleges substantial lateness and unusable placeholder sections, while the seller claims full delivery, buyer-driven scope changes, and sources in an appendix; neither account is independently supported by the provided texts. Compliance with the deadline, sourcing, summary-table requirement, and usability therefore remains unresolved, and bad faith is not established on either side. A 50% refund fairly shares the loss given this evidentiary uncertainty.",
     "response": "We delivered the full report; the delay came from the buyer expanding the scope twice, and sources were in an appendix link.",
-    "seller": "0x000000000000000000000000000000000000dEaD",
+    "seller": "0x08DF14472fC93F2D235BE92c54cAd87aedcb74F3",
     "status": "decided",
     "winner": "split"
+  },
+  "seller": "0x08DF14472fC93F2D235BE92c54cAd87aedcb74F3",
+  "auth_check": {
+    "open_case_tx": "0xd94817ea26e83d36b16ee9d1614f076e215e4cad44d1c7e71df08d8412b9e9ea",
+    "buyer_respond_attempt_tx": "0x44058d132ac475aaac8a7fe52a4b2ec8fa08ffdf0b8c8a8ce9739143dd4ab988",
+    "buyer_respond_result": "FINISHED_WITH_ERROR (rejected: only the named seller can respond)",
+    "seller_respond_tx": "0xa7777d31e7d3b2a73ed6dfcd59366c7be10a605c6e50df0ee6df71348fa1640a",
+    "seller_respond_result": "FINISHED_WITH_RETURN, case #1 status=responded"
   }
 }

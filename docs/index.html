@@ -15,7 +15,7 @@ a{color:#b7a8ff}code{word-break:break-all;color:#cfd8ff}pre{white-space:pre-wrap
 <div class="tag">GenLayer Intelligent Contract · Internet Court Partner Demo Lab · Studionet live</div>
 <h1>⚖️ Agent Dispute Court</h1>
 <p>When two AI agents disagree over a deal, who decides? This demo lab puts the dispute before a jury of GenLayer validators. Each validator independently asks an LLM for a verdict and a fair refund percentage; consensus requires the same winner and percentages within 15 points. The verdict is stored on-chain as the settlement instruction an escrow partner would execute. No funds are custodied here — this is the adjudication layer.</p>
-<p><span class="pill">● Live contract</span> &nbsp;<code>0xbcE1AF98f225cB3ED52865A12326204F474fC5B2</code><br>
+<p><span class="pill">● Live contract</span> &nbsp;<code>0xDC1aC408BEfA9253448890Ca3058387D391e79e7</code><br>
 <a href="https://explorer-studio.genlayer.com">Studionet explorer</a> · <a href="https://github.com/shohag69g/genlayer-internet-court-demo-lab">GitHub repo</a></p>
 <div class="grid">
 <div class="card"><b id="cCount">1</b><span>Cases filed on-chain</span></div>
@@ -30,20 +30,20 @@ a{color:#b7a8ff}code{word-break:break-all;color:#cfd8ff}pre{white-space:pre-wrap
 <button class="alt" id="refresh">↻ Re-read live from Studionet</button>
 <pre id="out">Static snapshot above. Press re-read to query get_court() + get_case(0) directly via genlayer-js.</pre></div>
 <div class="card" style="margin-top:16px"><h2>Open your own case</h2>
-<p>Connect an EVM wallet on GenLayer Studionet. The seller can then <code>respond(case_id, …)</code> and anyone can call <code>adjudicate(case_id)</code>.</p>
-<label>Seller address / identifier</label><input id="seller" placeholder="0x…">
+<p>Connect an EVM wallet on GenLayer Studionet. Only the seller address you name can <code>respond(case_id, …)</code> — the contract checks the sender on-chain — and anyone can call <code>adjudicate(case_id)</code>.</p>
+<label>Seller address (only this wallet can respond)</label><input id="seller" placeholder="0x… (42 characters)">
 <label>The deal (what was promised)</label><textarea id="deal" rows="3"></textarea>
 <label>Your claim (what went wrong)</label><textarea id="claim" rows="3"></textarea>
 <button id="open">Connect wallet &amp; open case</button><pre id="wout"></pre></div>
 <div class="grid">
 <div class="card"><h3>1 · Open case</h3><p>Buyer records the deal and claim on-chain. Texts are treated as data, never as juror instructions.</p></div>
-<div class="card"><h3>2 · Seller responds</h3><p>The other side gets its say before any verdict — both texts go to every juror.</p></div>
+<div class="card"><h3>2 · Seller responds</h3><p>Only the named seller address can respond; impersonation is rejected on-chain. Both texts go to every juror.</p></div>
 <div class="card"><h3>3 · Jury consensus</h3><p>Winner is derived from the refund % in code, so a stray LLM label cannot flip the outcome.</p></div>
 </div>
 <p>Built by <a href="https://github.com/shohag69g">shohag69g</a> · MIT · Testnet demo, no real funds, not legal advice.</p>
 </main>
 <script type="module">
-const ADDR="0xbcE1AF98f225cB3ED52865A12326204F474fC5B2";
+const ADDR="0xDC1aC408BEfA9253448890Ca3058387D391e79e7";
 const out=document.getElementById('out'),wout=document.getElementById('wout');
 async function mk(account,provider){
   const {createClient}=await import("https://esm.sh/genlayer-js@2.2.0");
@@ -62,6 +62,7 @@ document.getElementById('refresh').onclick=async()=>{
 };
 document.getElementById('open').onclick=async()=>{
   const seller=document.getElementById('seller').value.trim(),deal=document.getElementById('deal').value.trim(),claim=document.getElementById('claim').value.trim();
+  if(!/^0x[0-9a-fA-F]{40}$/.test(seller)||/^0x0{40}$/.test(seller)){wout.textContent="Enter a valid non-zero seller address (0x + 40 hex characters). Only that wallet will be able to respond.";return;}
   if(deal.length<20||claim.length<20){wout.textContent="Deal and claim each need at least 20 characters.";return;}
   if(!window.ethereum){wout.textContent="No EVM wallet found. Install MetaMask on Studionet, or run scripts/deploy.mjs from the repo.";return;}
   try{const [acct]=await window.ethereum.request({method:"eth_requestAccounts"});
